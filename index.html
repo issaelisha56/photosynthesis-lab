@@ -17,7 +17,7 @@ h1{font-size:1.7rem}
 .tabs{display:flex;gap:6px}
 button{font:inherit;cursor:pointer}
 .tab{padding:8px 16px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px}
-.tab[aria-pressed=true]{background:var(--gd);border-color:var(--gd);color:var(--card)}
+.tab[aria-pressed=true]{background:var(--g);border-color:var(--g);color:#fff}
 :focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 main{max-width:1040px;margin:0 auto;padding:8px 16px 28px;display:grid;gap:16px;grid-template-columns:1.15fr 1fr}
 @media(max-width:820px){main{grid-template-columns:1fr}}
@@ -37,22 +37,21 @@ canvas{width:100%;height:56px;display:block;margin-top:6px;border-radius:8px;bac
 .sl[data-k=light] input{accent-color:var(--sun)}
 .sl[data-k=water] input{accent-color:var(--w)}
 .sl[data-k=co2] input{accent-color:var(--co)}
-input:disabled{opacity:.65;cursor:not-allowed}
-.sl label output{color:var(--gd);font-variant-numeric:tabular-nums}.sl:has(input:disabled) label:after{content:"🔒";margin-left:6px;font-size:.8rem}.sl:has(input:not(:disabled)){border-left:3px solid var(--g);padding-left:8px}.ch[aria-pressed=true]{border-color:var(--gd);background:var(--soft)}
+.grp{font-size:1rem;margin:6px 0 0;color:var(--gd)}
+.sl[data-k=temp] input{accent-color:#d9531e}
+.sl[data-k=chl] input,.sl[data-k=area] input{accent-color:var(--g)}
+input:disabled{opacity:.45}
 hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 h2{font-size:1.15rem;margin-bottom:6px}
 .opt,.btn{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
 .opt:hover{border-color:var(--g)}
-.btn{width:auto;display:inline-block;background:var(--gd);border-color:var(--gd);color:var(--card);font-weight:600;text-align:center}
+.btn{width:auto;display:inline-block;background:var(--g);border-color:var(--g);color:#fff;font-weight:600;text-align:center}
 .btn.alt{background:var(--card);color:var(--ink);border-color:var(--line)}
 .ok{color:var(--gd);font-weight:600}.no{color:var(--warn);font-weight:600}
 .note{background:var(--soft);border-radius:10px;padding:10px 12px;margin:8px 0}
 .ch{display:flex;gap:8px;align-items:flex-start}
 footer{max-width:1040px;margin:0 auto;padding:0 16px 28px;color:var(--mut);font-size:.85rem}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
-@media(max-width:820px){header{align-items:start} .tabs{width:100%}.tab{flex:1} main{display:flex;flex-direction:column} section[aria-label="Controls"]{display:flex;flex-direction:column} #panel{order:-1} section[aria-label="Controls"] hr{display:none}.row{grid-template-columns:125px 1fr 42px} }
-#spark{height:112px} .progress{display:flex;gap:6px;margin:10px 0}.progress i{height:5px;flex:1;border-radius:5px;background:var(--line)}.progress i.done{background:var(--gd)}
-
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
 </head>
 <body>
@@ -79,61 +78,71 @@ footer{max-width:1040px;margin:0 auto;padding:0 16px 28px;color:var(--mut);font-
       <g id="drops" fill="var(--w)"><circle cx="160" cy="270" r="6"/><circle cx="240" cy="276" r="6"/><circle cx="205" cy="284" r="6"/></g>
       <text x="290" y="290" font-size="13" font-weight="600" fill="#fff">H₂O</text>
       <g id="leaf" style="transform-origin:200px 160px;transition:transform .4s,opacity .4s">
-        <path d="M200 160 C225 85 335 85 345 130 C325 185 240 192 200 160Z" fill="var(--g)" stroke="var(--gd)" stroke-width="3"/>
-        <path d="M205 158 C250 140 300 130 335 130 M245 145 Q250 120 273 112 M270 138 Q285 155 312 148 M285 135 Q295 112 313 109 M310 130 Q325 140 333 139" stroke="var(--gd)" stroke-width="2.5" fill="none"/>
+        <path id="leafp" d="M200 160 C225 85 335 85 345 130 C325 185 240 192 200 160Z" fill="var(--g)" stroke="var(--gd)" stroke-width="3"/>
+        <path d="M205 158 C250 140 300 130 335 130" stroke="var(--gd)" stroke-width="2.5" fill="none"/>
       </g>
-      <path d="M126 168 L157 160 M151 154 L157 160 L151 166" stroke="var(--co)" stroke-width="2" fill="none"/>
-      <path d="M200 237 V195 M194 202 L200 195 L206 202" stroke="var(--w)" stroke-width="3" fill="none"/>
       <g id="bub"></g>
       <text x="350" y="30" font-size="14" font-weight="700" fill="var(--ink)">O₂</text>
     </svg>
     <div class="row"><span>Rate of photosynthesis</span><div class="bar"><i id="bRate"></i></div><b id="vRate">0%</b></div>
-    <div class="row"><span>Glucose produced (rate)</span><div class="bar"><i id="bGlu"></i></div><b id="vGlu">0%</b></div>
+    <div class="row"><span>Glucose made</span><div class="bar"><i id="bGlu"></i></div><b id="vGlu">0%</b></div>
     <div class="row"><span>Respiration (always on)</span><div class="bar resp"><i id="bResp" style="width:30%"></i></div><b>30%</b></div>
     <div class="tag" id="lim" aria-live="polite"></div>
-    <div class="small">Rate history (30 seconds)</div><canvas id="spark" width="480" height="112" aria-label="Rate of photosynthesis over the last 30 seconds"></canvas>
+    <canvas id="spark" width="480" height="112" aria-label="Rate of photosynthesis over the last 30 seconds"></canvas>
     <div class="small">Rate over the last 30 seconds</div>
   </section>
   <section class="card" aria-label="Controls">
+    <h2 class="grp">Outside the plant (external factors)</h2>
     <div class="sl" data-k="light"><label for="light">Light <output id="oLight">50</output></label><input id="light" type="range" min="0" max="100" value="50"></div>
     <div class="sl" data-k="co2"><label for="co2">Carbon dioxide <output id="oCo2">50</output></label><input id="co2" type="range" min="0" max="100" value="50"></div>
     <div class="sl" data-k="water"><label for="water">Water <output id="oWater">70</output></label><input id="water" type="range" min="0" max="100" value="70"></div>
+    <div class="sl" data-k="temp"><label for="temp">Temperature <span><output id="oTemp">25</output> °C</span></label><input id="temp" type="range" min="0" max="50" value="25"></div>
+    <h2 class="grp">Inside the plant (internal factors)</h2>
+    <div class="sl" data-k="chl"><label for="chl">Chlorophyll in the leaf <span><output id="oChl">100</output>%</span></label><input id="chl" type="range" min="0" max="100" value="100"></div>
+    <div class="sl" data-k="area"><label for="area">Leaf surface area <span><output id="oArea">100</output>%</span></label><input id="area" type="range" min="10" max="100" value="100"></div>
     <hr>
     <div id="panel" aria-live="polite"></div>
   </section>
 </main>
-<footer>This is a simplified teaching model: the rate follows the scarcest of light and CO₂, and very low water slows it further. Real plants also depend on temperature and other factors. Group 9, BSc-MTA, University of Dodoma.</footer>
+<footer>Simplified teaching model: the rate follows the scarcer of light captured (light × chlorophyll) and CO₂, and is then slowed by low water, poor temperature and a small leaf area. Real plants have many more interacting factors. Group 9, BSc-MTA, University of Dodoma.</footer>
 <script>
 const $=s=>document.querySelector(s);
-const el={light:$('#light'),co2:$('#co2'),water:$('#water')};
-const out={light:$('#oLight'),co2:$('#oCo2'),water:$('#oWater')};
-const motion=matchMedia('(prefers-reduced-motion:reduce)');
-
+const el={light:$('#light'),co2:$('#co2'),water:$('#water'),temp:$('#temp'),chl:$('#chl'),area:$('#area')};
+const out={light:$('#oLight'),co2:$('#oCo2'),water:$('#oWater'),temp:$('#oTemp'),chl:$('#oChl'),area:$('#oArea')};
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const S={mode:'guided',t:0,stage:'predict',pred:null,ch:null,sol:{},seen:new Set()};
 let M={rate:0};
 
 /* ---------- model ---------- */
 function model(){
-  const L=+el.light.value/100,C=+el.co2.value/100,W=+el.water.value/100;
-  const Wp=W>=.3?1:W/.3, rate=Math.min(L,C)*Wp*100;
+  const L=+el.light.value/100,C=+el.co2.value/100,W=+el.water.value/100,t=+el.temp.value,H=+el.chl.value/100,A=+el.area.value/100;
+  const Wp=W>=.3?1:W/.3, Tf=t<25?t/25:t<=35?1:Math.max(0,(50-t)/15), Af=.4+.6*A, Le=L*H;
+  const rate=Math.min(Le,C)*Wp*Tf*Af*100;
+  const f={light:Le,'CO₂':C,water:Wp,temperature:Tf,'leaf area':Af};
   let lim;
-  if(rate>=99.5) lim='No limit: light, CO₂ and water are all high.';
-  else if(Wp<1) lim='Limiting factor: water. The leaf is short of water, so everything slows down.';
-  else if(Math.abs(L-C)<.005) lim='Limiting factors: light and CO₂ are equal. Raise both to go faster.';
-  else lim=L<C?'Limiting factor: light. More CO₂ will not help yet.':'Limiting factor: CO₂. More light will not help yet.';
-  return{L,C,W,Wp,rate,lim};
+  if(rate>=99.5) lim='No limit: every factor is at its best.';
+  else{
+    const k=Object.keys(f).sort((a,b)=>f[a]-f[b])[0];
+    if(k==='water') lim='Limiting factor: water. The leaf is short of water, so everything slows down.';
+    else if(k==='temperature') lim='Limiting factor: temperature. It is too '+(t<25?'cold':'hot')+' for the enzymes to work well.';
+    else if(k==='leaf area') lim='Limiting factor: leaf area. A small leaf catches less light and CO₂.';
+    else if(Math.abs(Le-C)<.005) lim='Limiting factors: light and CO₂ are equal. Raise both to go faster.';
+    else if(k==='light') lim=H<1&&H<L?'Limiting factor: chlorophyll. The leaf cannot capture the light that reaches it.':'Limiting factor: light. More CO₂ will not help yet.';
+    else lim='Limiting factor: CO₂. More light will not help yet.';
+  }
+  return{L,C,W,Wp,H,A,rate,lim};
 }
 
 /* ---------- scene ---------- */
 const rays=$('#rays');
 for(let i=0;i<10;i++){const a=i*Math.PI/5;const l=document.createElementNS('http://www.w3.org/2000/svg','line');
   l.setAttribute('x1',58+Math.cos(a)*32);l.setAttribute('y1',58+Math.sin(a)*32);l.setAttribute('x2',58+Math.cos(a)*44);l.setAttribute('y2',58+Math.sin(a)*44);rays.appendChild(l);}
-const bubbles=[];motion.addEventListener('change',()=>{if(motion.matches){for(const b of bubbles)b.c.remove();bubbles.length=0}});let last=performance.now();
+const bubbles=[];let last=performance.now();
 function frame(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;
-  if(!motion.matches && Math.random()<M.rate/100*6*dt*1.2){
+  if(Math.random()<M.rate/100*6*dt*(reduce?.4:1)*1.2){
     const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
-    c.setAttribute('r',3+Math.random()*3);c.setAttribute('fill','var(--card)');c.setAttribute('stroke','var(--w)');
+    c.setAttribute('r',3+Math.random()*3);c.setAttribute('fill','var(--w)');c.setAttribute('stroke','var(--card)');
     $('#bub').appendChild(c);bubbles.push({c,x:230+Math.random()*90,y:128+Math.random()*20,v:30+Math.random()*25,d:(Math.random()-.3)*10,a:1});}
   for(let i=bubbles.length-1;i>=0;i--){const b=bubbles[i];b.y-=b.v*dt;b.x+=b.d*dt;b.a-=dt*.35;
     if(b.a<=0||b.y<20){b.c.remove();bubbles.splice(i,1);continue}
@@ -143,32 +152,22 @@ requestAnimationFrame(frame);
 
 const hist=[];
 setInterval(()=>{hist.push(M.rate);if(hist.length>120)hist.shift();spark()},250);
-window.addEventListener('resize',spark);
 function spark(){
- const c=$('#spark'),dpr=window.devicePixelRatio||1,w=c.clientWidth||480,h=112;
- c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);const x=c.getContext('2d');x.scale(dpr,dpr);
- const style=getComputedStyle(document.documentElement),g=style.getPropertyValue('--gd').trim(),mut=style.getPropertyValue('--mut').trim(),line=style.getPropertyValue('--line').trim();
- const left=40,right=w-10,top=12,bottom=86,py=v=>bottom-v/100*(bottom-top);
- x.font='11px system-ui';x.fillStyle=mut;x.strokeStyle=line;x.lineWidth=1;
- [0,50,100].forEach(v=>{x.beginPath();x.moveTo(left,py(v));x.lineTo(right,py(v));x.stroke();x.fillText(v+'%',2,py(v)+4)});
- ['−30s','−15s','Now'].forEach((t,i)=>x.fillText(t,left+i*(right-left)/2-8,106));
- if(!hist.length)return;
- const pts=hist.map((v,i)=>[right-(hist.length-1-i)*(right-left)/119,py(v)]);
- x.beginPath();x.moveTo(pts[0][0],bottom);pts.forEach(p=>x.lineTo(...p));x.lineTo(right,bottom);x.closePath();x.globalAlpha=.14;x.fillStyle=g;x.fill();x.globalAlpha=1;
- x.beginPath();pts.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.strokeStyle=g;x.lineWidth=2.5;x.stroke();
-}
+  const c=$('#spark'),x=c.getContext('2d'),w=c.width,h=c.height;x.clearRect(0,0,w,h);
+  x.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue('--g').trim();x.lineWidth=3;x.lineJoin='round';x.beginPath();
+  hist.forEach((v,i)=>{const px=w-(hist.length-1-i)*(w/120),py=h-6-(v/100)*(h-12);i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke()}
 
 /* ---------- update ---------- */
 function update(){
   M=model();
-  for(const k in el)out[k].textContent=el[k].value+'%';
+  for(const k in el)out[k].textContent=el[k].value;
   const r=Math.round(M.rate)+'%';
   $('#bRate').style.width=r;$('#bGlu').style.width=r;$('#vRate').textContent=r;$('#vGlu').textContent=r;
   $('#lim').textContent=M.lim;
-  $('#leaf').style.transform=`rotate(${(1-M.Wp)*30}deg)`;$('#leaf').style.opacity=.55+.45*M.Wp;
+  $('#leaf').style.transform=`rotate(${(1-M.Wp)*30}deg) scale(${.55+.45*M.A})`;$('#leafp').style.fill=`hsl(${55+M.H*85},55%,${38+(1-M.H)*12}%)`;$('#leaf').style.opacity=.55+.45*M.Wp;
   rays.style.opacity=.1+.9*M.L;$('#sun').setAttribute('r',18+10*M.L);
   $('#co2g').style.opacity=.2+.8*M.C;$('#drops').style.opacity=.15+.85*M.W;
-  if(M.rate<.5){if(+el.light.value==0)S.seen.add('light');if(+el.co2.value==0)S.seen.add('CO₂');if(+el.water.value==0)S.seen.add('water')}
+  if(M.rate<.5){if(+el.light.value==0)S.seen.add('light');if(+el.co2.value==0)S.seen.add('CO₂');if(+el.water.value==0)S.seen.add('water');if(+el.temp.value==0||+el.temp.value==50)S.seen.add('temperature');if(+el.chl.value==0)S.seen.add('chlorophyll')}
   if(S.mode==='guided'&&S.stage==='test'&&T[S.t].crit()){S.stage='explain';render()}
   if(S.mode==='free'&&S.ch!==null)checkChallenge();
 }
@@ -192,13 +191,21 @@ const T=[
  {title:'Trial 4: Water shortage',set:{light:80,co2:80,water:70},free:'water',goal:'Move the water slider down to 10 or less.',
   q:'What happens if the plant is short of water?',
   o:['Nothing, water is not needed','The leaf droops and the rate drops','The rate goes up'],a:1,crit:()=>v('water')<=10,
-  e:'Water is an input. When it runs very low the leaf droops, the stomata close, less CO₂ gets in and the rate falls.'}
+  e:'Water is an input. When it runs very low the leaf droops, the stomata close, less CO₂ gets in and the rate falls.'},
+ {title:'Trial 5: Temperature',set:{light:80,co2:80,water:70,temp:10},free:'temp',goal:'Move the temperature slider from 10 up to 50 °C and watch the rate on the way.',
+  q:'Light, CO₂ and water are plentiful. What happens to the rate as the temperature rises from 10 °C to 50 °C?',
+  o:['It keeps rising all the way','It rises, then falls when it gets too hot','It does not change'],a:1,crit:()=>v('temp')>=48,
+  e:'Photosynthesis depends on enzymes. The rate rises as it warms up, is highest at about 25 to 35 °C in this model, and then falls quickly because too much heat damages the enzymes.'},
+ {title:'Trial 6: Chlorophyll',set:{light:80,co2:80,water:70},free:'chl',goal:'Move the chlorophyll slider down to 20 or less.',
+  q:'A leaf is turning yellow and has lost most of its chlorophyll. What happens to photosynthesis?',
+  o:['Nothing, light is still shining on it','The rate drops, because less light can be captured','The rate goes up'],a:1,crit:()=>v('chl')<=20,
+  e:'Chlorophyll captures the light energy. With little chlorophyll the leaf cannot use the light that reaches it, even when light, CO₂ and water are plentiful.'}
 ];
 function lock(free){for(const k in el)el[k].disabled=free?k!==free:true}
-function startTrial(){const t=T[S.t];for(const k in t.set)el[k].value=t.set[k];S.stage='predict';S.pred=null;lock(null);update();render()}
+function startTrial(){const t=T[S.t];const D={temp:25,chl:100,area:100};for(const k in D)el[k].value=D[k];for(const k in t.set)el[k].value=t.set[k];S.stage='predict';S.pred=null;lock(null);update();render()}
 function render(){S.mode==='guided'?renderGuided():renderFree()}
 function renderGuided(){
-  const t=T[S.t],p=$('#panel');let h=`<h2>${t.title} <span class="small">(${S.t+1} of ${T.length})</span></h2><div class="progress" aria-label="Trial ${S.t+1} of ${T.length}">${T.map((_,i)=>`<i class="${i<=S.t?'done':''}"></i>`).join('')}</div>`;
+  const t=T[S.t],p=$('#panel');let h=`<h2>${t.title} <span class="small">(${S.t+1} of ${T.length})</span></h2>`;
   if(S.stage==='predict'){
     h+=`<p>${t.q}</p><p class="small">Choose your prediction first. The sliders unlock after you choose.</p>`+t.o.map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join('');
   }else if(S.stage==='test'){
@@ -216,9 +223,9 @@ function renderGuided(){
 
 /* ---------- free explore ---------- */
 const CH=[
- {t:'Make the rate 100%. What must be true?',ok:()=>M.rate>=99.5,m:'All three must be high: light and CO₂ at 100, and water at 30 or more.'},
- {t:'CO₂ is stuck at 40. Find the least light that gives the highest rate.',ok:()=>M.rate>=39.5&&v('light')===40,m:'Light at exactly 40 is enough. Beyond that, CO₂ is the limit and extra light is wasted.',lock:{co2:40}},
- {t:'Find two different ways to stop photosynthesis.',ok:()=>S.seen.size>=2,m:'Cutting off light, CO₂ or water all stop it, because the process needs all three.'}
+ {t:'Make the rate 100%. What must be true?',ok:()=>M.rate>=99.5,m:'Light and CO₂ at 100, water at 30 or more, temperature between 25 and 35 °C, and chlorophyll and leaf area at 100%.'},
+ {t:'CO₂ is stuck at 40. Find the least light that gives the highest rate.',ok:()=>M.rate>=39.5&&v('light')<=42,m:'Light at about 40 is enough. Beyond that, CO₂ is the limit and extra light is wasted.',lock:{co2:40}},
+ {t:'Find two different ways to stop photosynthesis.',ok:()=>S.seen.size>=2,m:'Cutting off light, CO₂ or water, making it freezing cold or far too hot, or removing the chlorophyll all stop it, because the process needs every one of them.'}
 ];
 function renderFree(){
   let h='<h2>Free explore</h2><p class="small">All sliders are unlocked. Pick a challenge, or just experiment.</p>';
