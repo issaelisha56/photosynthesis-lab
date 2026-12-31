@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Photosynthesis Lab: Simulator</title>
+<meta name="description" content="Interactive photosynthesis simulator. Change light, water and carbon dioxide and watch the rate of photosynthesis respond. Group 9, BSc-MTA, University of Dodoma.">
+<style>
+:root{--bg:#edf4ee;--card:#fff;--ink:#17301f;--mut:#51675a;--line:#cfe0d2;--g:#2f9b50;--gd:#1d6b36;--sun:#f2a900;--w:#2a82d6;--co:#6d7480;--soil:#8c6b49;--warn:#b4400e;--soft:#e3f1e6}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1a12;--card:#16261c;--ink:#e5f2e9;--mut:#9db5a5;--line:#2a4333;--g:#4fc673;--gd:#86e3a5;--sun:#ffc933;--w:#6db4ff;--co:#aeb4bf;--soil:#a98560;--warn:#ff9a5c;--soft:#1d3426}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,Arial,sans-serif}
+h1,h2{font-family:Georgia,"Times New Roman",serif;margin:0;line-height:1.2}
+header{max-width:1040px;margin:0 auto;padding:20px 16px 8px;display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between}
+header p{margin:2px 0 0;color:var(--mut)}
+h1{font-size:1.7rem}
+.tabs{display:flex;gap:6px}
+button{font:inherit;cursor:pointer}
+.tab{padding:8px 16px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px}
+.tab[aria-pressed=true]{background:var(--gd);border-color:var(--gd);color:var(--card)}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+main{max-width:1040px;margin:0 auto;padding:8px 16px 28px;display:grid;gap:16px;grid-template-columns:1.15fr 1fr}
+@media(max-width:820px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+svg#scene{width:100%;height:auto;display:block;border-radius:10px;background:linear-gradient(#dff0fb,#f3fbf4);}
+@media(prefers-color-scheme:dark){svg#scene{background:linear-gradient(#13314a,#16301f)}}
+.row{display:grid;grid-template-columns:150px 1fr 44px;gap:8px;align-items:center;margin:8px 0;font-size:.93rem}
+.bar{height:12px;background:var(--soft);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--g);transition:width .25s}
+.bar.resp i{background:var(--soil)}
+.tag{margin:10px 0 4px;padding:8px 12px;border-radius:10px;background:var(--soft);font-weight:600}
+canvas{width:100%;height:56px;display:block;margin-top:6px;border-radius:8px;background:var(--soft)}
+.small{color:var(--mut);font-size:.85rem}
+.sl{margin:10px 0 14px}
+.sl label{display:flex;justify-content:space-between;font-weight:600}
+.sl input{width:100%;height:32px;accent-color:var(--g)}
+.sl[data-k=light] input{accent-color:var(--sun)}
+.sl[data-k=water] input{accent-color:var(--w)}
+.sl[data-k=co2] input{accent-color:var(--co)}
+input:disabled{opacity:.65;cursor:not-allowed}
+.sl label output{color:var(--gd);font-variant-numeric:tabular-nums}.sl:has(input:disabled) label:after{content:"🔒";margin-left:6px;font-size:.8rem}.sl:has(input:not(:disabled)){border-left:3px solid var(--g);padding-left:8px}.ch[aria-pressed=true]{border-color:var(--gd);background:var(--soft)}
+hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+h2{font-size:1.15rem;margin-bottom:6px}
+.opt,.btn{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+.opt:hover{border-color:var(--g)}
+.btn{width:auto;display:inline-block;background:var(--gd);border-color:var(--gd);color:var(--card);font-weight:600;text-align:center}
+.btn.alt{background:var(--card);color:var(--ink);border-color:var(--line)}
+.ok{color:var(--gd);font-weight:600}.no{color:var(--warn);font-weight:600}
+.note{background:var(--soft);border-radius:10px;padding:10px 12px;margin:8px 0}
+.ch{display:flex;gap:8px;align-items:flex-start}
+footer{max-width:1040px;margin:0 auto;padding:0 16px 28px;color:var(--mut);font-size:.85rem}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+@media(max-width:820px){header{align-items:start} .tabs{width:100%}.tab{flex:1} main{display:flex;flex-direction:column} section[aria-label="Controls"]{display:flex;flex-direction:column} #panel{order:-1} section[aria-label="Controls"] hr{display:none}.row{grid-template-columns:125px 1fr 42px} }
+#spark{height:112px} .progress{display:flex;gap:6px;margin:10px 0}.progress i{height:5px;flex:1;border-radius:5px;background:var(--line)}.progress i.done{background:var(--gd)}
+
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Photosynthesis Lab</h1><p>Change the conditions and see how a leaf responds.</p></div>
+  <div class="tabs" role="group" aria-label="Mode">
+    <button class="tab" id="tg" aria-pressed="true">Guided trials</button>
+    <button class="tab" id="tf" aria-pressed="false">Free explore</button>
+  </div>
+</header>
+<main>
+  <section class="card" aria-label="Leaf and results">
+    <svg id="scene" viewBox="0 0 400 300" role="img" aria-label="A plant in sunlight. The sun, carbon dioxide and water feed the leaf, which releases oxygen bubbles.">
+      <g id="rays" stroke="var(--sun)" stroke-width="4" stroke-linecap="round"></g>
+      <circle id="sun" cx="58" cy="58" r="24" fill="var(--sun)"/>
+      <g id="co2g" font-size="13" fill="var(--co)" font-weight="600">
+        <circle cx="72" cy="170" r="7"/><circle cx="104" cy="150" r="7"/><circle cx="88" cy="196" r="7"/>
+        <text x="28" y="140">CO₂</text>
+        <path d="M122 168 L168 156" stroke="var(--co)" stroke-width="3" fill="none" stroke-dasharray="5 5"/>
+      </g>
+      <rect x="0" y="252" width="400" height="48" fill="var(--soil)"/>
+      <path d="M200 252 V158" stroke="var(--gd)" stroke-width="9" stroke-linecap="round"/>
+      <path d="M200 252 C185 270 170 280 150 288 M200 252 C215 272 232 280 252 290 M200 252 V292" stroke="#d9c7a8" stroke-width="3" fill="none"/>
+      <g id="drops" fill="var(--w)"><circle cx="160" cy="270" r="6"/><circle cx="240" cy="276" r="6"/><circle cx="205" cy="284" r="6"/></g>
+      <text x="290" y="290" font-size="13" font-weight="600" fill="#fff">H₂O</text>
+      <g id="leaf" style="transform-origin:200px 160px;transition:transform .4s,opacity .4s">
+        <path d="M200 160 C225 85 335 85 345 130 C325 185 240 192 200 160Z" fill="var(--g)" stroke="var(--gd)" stroke-width="3"/>
+        <path d="M205 158 C250 140 300 130 335 130 M245 145 Q250 120 273 112 M270 138 Q285 155 312 148 M285 135 Q295 112 313 109 M310 130 Q325 140 333 139" stroke="var(--gd)" stroke-width="2.5" fill="none"/>
+      </g>
+      <path d="M126 168 L157 160 M151 154 L157 160 L151 166" stroke="var(--co)" stroke-width="2" fill="none"/>
+      <path d="M200 237 V195 M194 202 L200 195 L206 202" stroke="var(--w)" stroke-width="3" fill="none"/>
+      <g id="bub"></g>
+      <text x="350" y="30" font-size="14" font-weight="700" fill="var(--ink)">O₂</text>
+    </svg>
+    <div class="row"><span>Rate of photosynthesis</span><div class="bar"><i id="bRate"></i></div><b id="vRate">0%</b></div>
+    <div class="row"><span>Glucose produced (rate)</span><div class="bar"><i id="bGlu"></i></div><b id="vGlu">0%</b></div>
+    <div class="row"><span>Respiration (always on)</span><div class="bar resp"><i id="bResp" style="width:30%"></i></div><b>30%</b></div>
+    <div class="tag" id="lim" aria-live="polite"></div>
+    <div class="small">Rate history (30 seconds)</div><canvas id="spark" width="480" height="112" aria-label="Rate of photosynthesis over the last 30 seconds"></canvas>
+    <div class="small">Rate over the last 30 seconds</div>
+  </section>
+  <section class="card" aria-label="Controls">
+    <div class="sl" data-k="light"><label for="light">Light <output id="oLight">50</output></label><input id="light" type="range" min="0" max="100" value="50"></div>
+    <div class="sl" data-k="co2"><label for="co2">Carbon dioxide <output id="oCo2">50</output></label><input id="co2" type="range" min="0" max="100" value="50"></div>
+    <div class="sl" data-k="water"><label for="water">Water <output id="oWater">70</output></label><input id="water" type="range" min="0" max="100" value="70"></div>
+    <hr>
+    <div id="panel" aria-live="polite"></div>
+  </section>
+</main>
+<footer>This is a simplified teaching model: the rate follows the scarcest of light and CO₂, and very low water slows it further. Real plants also depend on temperature and other factors. Group 9, BSc-MTA, University of Dodoma.</footer>
+<script>
+const $=s=>document.querySelector(s);
+const el={light:$('#light'),co2:$('#co2'),water:$('#water')};
+const out={light:$('#oLight'),co2:$('#oCo2'),water:$('#oWater')};
+const motion=matchMedia('(prefers-reduced-motion:reduce)');
+
+const S={mode:'guided',t:0,stage:'predict',pred:null,ch:null,sol:{},seen:new Set()};
+let M={rate:0};
+
+/* ---------- model ---------- */
+function model(){
+  const L=+el.light.value/100,C=+el.co2.value/100,W=+el.water.value/100;
+  const Wp=W>=.3?1:W/.3, rate=Math.min(L,C)*Wp*100;
+  let lim;
+  if(rate>=99.5) lim='No limit: light, CO₂ and water are all high.';
+  else if(Wp<1) lim='Limiting factor: water. The leaf is short of water, so everything slows down.';
+  else if(Math.abs(L-C)<.005) lim='Limiting factors: light and CO₂ are equal. Raise both to go faster.';
+  else lim=L<C?'Limiting factor: light. More CO₂ will not help yet.':'Limiting factor: CO₂. More light will not help yet.';
+  return{L,C,W,Wp,rate,lim};
+}
+
+/* ---------- scene ---------- */
+const rays=$('#rays');
+for(let i=0;i<10;i++){const a=i*Math.PI/5;const l=document.createElementNS('http://www.w3.org/2000/svg','line');
+  l.setAttribute('x1',58+Math.cos(a)*32);l.setAttribute('y1',58+Math.sin(a)*32);l.setAttribute('x2',58+Math.cos(a)*44);l.setAttribute('y2',58+Math.sin(a)*44);rays.appendChild(l);}
+const bubbles=[];motion.addEventListener('change',()=>{if(motion.matches){for(const b of bubbles)b.c.remove();bubbles.length=0}});let last=performance.now();
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(!motion.matches && Math.random()<M.rate/100*6*dt*1.2){
+    const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
+    c.setAttribute('r',3+Math.random()*3);c.setAttribute('fill','var(--card)');c.setAttribute('stroke','var(--w)');
+    $('#bub').appendChild(c);bubbles.push({c,x:230+Math.random()*90,y:128+Math.random()*20,v:30+Math.random()*25,d:(Math.random()-.3)*10,a:1});}
+  for(let i=bubbles.length-1;i>=0;i--){const b=bubbles[i];b.y-=b.v*dt;b.x+=b.d*dt;b.a-=dt*.35;
+    if(b.a<=0||b.y<20){b.c.remove();bubbles.splice(i,1);continue}
+    b.c.setAttribute('cx',b.x);b.c.setAttribute('cy',b.y);b.c.setAttribute('opacity',b.a)}
+  requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+
+const hist=[];
+setInterval(()=>{hist.push(M.rate);if(hist.length>120)hist.shift();spark()},250);
+window.addEventListener('resize',spark);
+function spark(){
+ const c=$('#spark'),dpr=window.devicePixelRatio||1,w=c.clientWidth||480,h=112;
+ c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);const x=c.getContext('2d');x.scale(dpr,dpr);
+ const style=getComputedStyle(document.documentElement),g=style.getPropertyValue('--gd').trim(),mut=style.getPropertyValue('--mut').trim(),line=style.getPropertyValue('--line').trim();
+ const left=40,right=w-10,top=12,bottom=86,py=v=>bottom-v/100*(bottom-top);
+ x.font='11px system-ui';x.fillStyle=mut;x.strokeStyle=line;x.lineWidth=1;
+ [0,50,100].forEach(v=>{x.beginPath();x.moveTo(left,py(v));x.lineTo(right,py(v));x.stroke();x.fillText(v+'%',2,py(v)+4)});
+ ['−30s','−15s','Now'].forEach((t,i)=>x.fillText(t,left+i*(right-left)/2-8,106));
+ if(!hist.length)return;
+ const pts=hist.map((v,i)=>[right-(hist.length-1-i)*(right-left)/119,py(v)]);
+ x.beginPath();x.moveTo(pts[0][0],bottom);pts.forEach(p=>x.lineTo(...p));x.lineTo(right,bottom);x.closePath();x.globalAlpha=.14;x.fillStyle=g;x.fill();x.globalAlpha=1;
+ x.beginPath();pts.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.strokeStyle=g;x.lineWidth=2.5;x.stroke();
+}
+
+/* ---------- update ---------- */
+function update(){
+  M=model();
+  for(const k in el)out[k].textContent=el[k].value+'%';
+  const r=Math.round(M.rate)+'%';
+  $('#bRate').style.width=r;$('#bGlu').style.width=r;$('#vRate').textContent=r;$('#vGlu').textContent=r;
+  $('#lim').textContent=M.lim;
+  $('#leaf').style.transform=`rotate(${(1-M.Wp)*30}deg)`;$('#leaf').style.opacity=.55+.45*M.Wp;
+  rays.style.opacity=.1+.9*M.L;$('#sun').setAttribute('r',18+10*M.L);
+  $('#co2g').style.opacity=.2+.8*M.C;$('#drops').style.opacity=.15+.85*M.W;
+  if(M.rate<.5){if(+el.light.value==0)S.seen.add('light');if(+el.co2.value==0)S.seen.add('CO₂');if(+el.water.value==0)S.seen.add('water')}
+  if(S.mode==='guided'&&S.stage==='test'&&T[S.t].crit()){S.stage='explain';render()}
+  if(S.mode==='free'&&S.ch!==null)checkChallenge();
+}
+for(const k in el)el[k].addEventListener('input',update);
+
+/* ---------- guided trials ---------- */
+const v=k=>+el[k].value;
+const T=[
+ {title:'Trial 1: Light only',set:{light:0,co2:50,water:70},free:'light',goal:'Move the light slider up to at least 70.',
+  q:'CO₂ is 50 and water is 70. What will happen to the rate as you turn the light up from 0?',
+  o:['It keeps rising all the way to 100','It rises, then levels off','It stays the same'],a:1,crit:()=>v('light')>=70,
+  e:'The rate rose until light reached 50, then stayed level. After that, CO₂ was the limiting factor, so extra light did not help.'},
+ {title:'Trial 2: Not enough CO₂',set:{light:90,co2:20,water:70},free:'co2',goal:'Move the CO₂ slider up to at least 70.',
+  q:'Light is high (90) but CO₂ is only 20. Will the rate be high?',
+  o:['Yes, light is high so the rate is high','No, the rate stays low until CO₂ is raised','The rate is zero'],a:1,crit:()=>v('co2')>=70,
+  e:'A shortage of one factor limits the whole process. More light does not help until the plant also has enough CO₂.'},
+ {title:'Trial 3: Darkness',set:{light:60,co2:70,water:70},free:'light',goal:'Move the light slider all the way down to 0.',
+  q:'What happens to photosynthesis when the light is switched off?',
+  o:['It carries on normally','It stops, but the plant keeps respiring','The plant stops all its life processes'],a:1,crit:()=>v('light')==0,
+  e:'Light is the energy source, so without it photosynthesis stops. Look at the respiration bar: it stayed on, because plants respire all the time.'},
+ {title:'Trial 4: Water shortage',set:{light:80,co2:80,water:70},free:'water',goal:'Move the water slider down to 10 or less.',
+  q:'What happens if the plant is short of water?',
+  o:['Nothing, water is not needed','The leaf droops and the rate drops','The rate goes up'],a:1,crit:()=>v('water')<=10,
+  e:'Water is an input. When it runs very low the leaf droops, the stomata close, less CO₂ gets in and the rate falls.'}
+];
+function lock(free){for(const k in el)el[k].disabled=free?k!==free:true}
+function startTrial(){const t=T[S.t];for(const k in t.set)el[k].value=t.set[k];S.stage='predict';S.pred=null;lock(null);update();render()}
+function render(){S.mode==='guided'?renderGuided():renderFree()}
+function renderGuided(){
+  const t=T[S.t],p=$('#panel');let h=`<h2>${t.title} <span class="small">(${S.t+1} of ${T.length})</span></h2><div class="progress" aria-label="Trial ${S.t+1} of ${T.length}">${T.map((_,i)=>`<i class="${i<=S.t?'done':''}"></i>`).join('')}</div>`;
+  if(S.stage==='predict'){
+    h+=`<p>${t.q}</p><p class="small">Choose your prediction first. The sliders unlock after you choose.</p>`+t.o.map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join('');
+  }else if(S.stage==='test'){
+    h+=`<p class="note">Your prediction: <b>${t.o[S.pred]}</b></p><p>Now test it. ${t.goal}</p>`;
+  }else{
+    const right=S.pred===t.a;
+    h+=`<p class="${right?'ok':'no'}">${right?'Your prediction was right.':'Not quite. The right answer was: '+t.o[t.a]+'.'}</p><p class="note">${t.e}</p>`
+      +(S.t<T.length-1?`<button class="btn" id="next">Next trial</button>`:`<button class="btn" id="next">Go to free explore</button>`);
+    lock(null);
+  }
+  p.innerHTML=h;
+  p.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{S.pred=+b.dataset.i;S.stage='test';lock(t.free);render()});
+  const n=$('#next');if(n)n.onclick=()=>{if(S.t<T.length-1){S.t++;startTrial()}else setMode('free')};
+}
+
+/* ---------- free explore ---------- */
+const CH=[
+ {t:'Make the rate 100%. What must be true?',ok:()=>M.rate>=99.5,m:'All three must be high: light and CO₂ at 100, and water at 30 or more.'},
+ {t:'CO₂ is stuck at 40. Find the least light that gives the highest rate.',ok:()=>M.rate>=39.5&&v('light')===40,m:'Light at exactly 40 is enough. Beyond that, CO₂ is the limit and extra light is wasted.',lock:{co2:40}},
+ {t:'Find two different ways to stop photosynthesis.',ok:()=>S.seen.size>=2,m:'Cutting off light, CO₂ or water all stop it, because the process needs all three.'}
+];
+function renderFree(){
+  let h='<h2>Free explore</h2><p class="small">All sliders are unlocked. Pick a challenge, or just experiment.</p>';
+  h+=CH.map((c,i)=>`<button class="opt ch" data-i="${i}" aria-pressed="${S.ch===i}"><span>${S.sol[i]?'✓':'○'}</span><span>${c.t}</span></button>`).join('');
+  if(S.ch!==null){const c=CH[S.ch];
+    h+=S.sol[S.ch]?`<p class="note ok">Solved. ${c.m}</p>`:`<p class="note">${S.ch===2?'Found so far: '+(S.seen.size?[...S.seen].join(', '):'none yet')+'.':'Keep adjusting the sliders.'}</p>`}
+  $('#panel').innerHTML=h;
+  $('#panel').querySelectorAll('.ch').forEach(b=>b.onclick=()=>{
+    S.ch=+b.dataset.i;S.seen.clear();for(const k in el)el[k].disabled=false;
+    const l=CH[S.ch].lock;if(l)for(const k in l){el[k].value=l[k];el[k].disabled=true}
+    update();renderFree()});
+}
+function checkChallenge(){if(!S.sol[S.ch]&&CH[S.ch].ok()){S.sol[S.ch]=true;renderFree()}else if(S.ch===2&&!S.sol[2]){const n=$('#panel .note');if(n)n.textContent='Found so far: '+(S.seen.size?[...S.seen].join(', '):'none yet')+'.'}}
+
+/* ---------- mode switch ---------- */
+function setMode(m){
+  S.mode=m;$('#tg').setAttribute('aria-pressed',m==='guided');$('#tf').setAttribute('aria-pressed',m==='free');
+  if(m==='guided'){S.t=0;startTrial()}else{for(const k in el)el[k].disabled=false;S.ch=null;update();renderFree()}}
+$('#tg').onclick=()=>setMode('guided');$('#tf').onclick=()=>setMode('free');
+setMode('guided');
+</script>
+</body>
+</html>
